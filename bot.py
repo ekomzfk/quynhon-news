@@ -339,6 +339,10 @@ from "languages" (fields <lang>_title and <lang>_text):
    readers, no calls to action;
  - Russian: natural Russian; place names exactly: Gia Lai = Зялай, Quy Nhon = Куинён, Pleiku = Плейку,
    Binh Dinh = Биньдинь, Phu Cat = Фукат, Ho Chi Minh City = Хошимин, Hanoi = Ханой, Da Nang = Дананг.
+   Every Vietnamese name in Russian text is written FULLY in Cyrillic by the Russian transcription
+   (d/gi→з, đ→д, nh→нь, ph→ф, kh→кх, th→тх, tr→ч, ch→ть, x→с, ư→ы, ơ→о, y→и), e.g. Diệu Quang → Зьеу Куанг,
+   Nguyễn Huệ → Нгуен Хюэ, Nhơn Lý → Ньонли. Never mix Latin and Cyrillic letters inside one word.
+   Brand names may stay entirely in Latin (BAF, VinFast).
 Also give one fitting emoji, and image_prompt: an English prompt for an illustration of this news —
 a concrete scene (for local news: a Vietnamese coastal city setting), style "soft flat editorial
 illustration", no text, letters, numbers, logos or flags, no real or recognizable people.
@@ -414,6 +418,36 @@ def select(items, decisions):
     return chosen
 
 
+MIXED_WORD = re.compile(r"\b(?=\w*[А-Яа-яЁё])(?=\w*[A-Za-z\u00C0-\u024F\u1E00-\u1EFF])\w+\b")
+LAT2CYR = str.maketrans("aAbBcCeEhHiIkKmMoOpPtTxXyYuUdDgGlLnNrRsSvV",
+                        "аАбБкКеЕхХиИкКмМоОпПтТхХуУуУдДгГлЛнНрРсСвВ")
+
+FIX_PROMPT = """Fix a Russian news post: some Vietnamese names mix Latin and Cyrillic letters inside one word.
+Rewrite ONLY those words fully in Cyrillic using the Russian transcription of Vietnamese
+(d/gi→з, đ→д, nh→нь, ph→ф, kh→кх, th→тх, tr→ч, ch→ть, x→с, ư→ы, ơ→о, y→и; Gia Lai = Зялай,
+Diệu Quang = Зьеу Куанг). Change nothing else. Return the result via submit_posts."""
+
+
+def fix_mixed_scripts(it):
+    """Слова вида «Гia Lai» — просим Claude исправить, в крайнем случае меняем буквы сами."""
+    if "ru" not in LANGS:
+        return
+    bad = MIXED_WORD.findall(f"{it.get('ru_title', '')} {it.get('ru_text', '')}")
+    if not bad:
+        return
+    log.info("  смешанные алфавиты в «%s»: %s — исправляю", it.get("ru_title", "")[:50], ", ".join(bad[:5]))
+    try:
+        fixed = ask_claude(FIX_PROMPT, WRITE_TOOL, {"items": [
+            {"id": it["id"], "ru_title": it.get("ru_title", ""), "ru_text": it.get("ru_text", "")}]})
+        f = fixed.get(it["id"]) or {}
+        if f.get("ru_title") and f.get("ru_text"):
+            it["ru_title"], it["ru_text"] = f["ru_title"], f["ru_text"]
+    except Exception as ex:  # noqa: BLE001
+        log.warning("  не удалось исправить через Claude: %s", ex)
+    for key in ("ru_title", "ru_text"):  # что осталось — грубая замена латинских букв на русские
+        it[key] = MIXED_WORD.sub(lambda m: m.group(0).translate(LAT2CYR), it.get(key, ""))
+
+
 def write_posts(items):
     for it in items:  # полный текст статьи
         try:
@@ -446,6 +480,7 @@ def write_posts(items):
             if p and any(p.get(f"{lang}_title") and p.get(f"{lang}_text") for lang in LANGS):
                 it.update({k: v for k, v in p.items() if k != "id"})
                 it.pop("body", None)
+                fix_mixed_scripts(it)
                 ready.append(it)
     return ready
 
