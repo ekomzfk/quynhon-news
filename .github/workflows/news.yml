@@ -38,6 +38,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          FAL_KEY: ${{ secrets.FAL_KEY }}       # ключ fal.ai для генерации картинок (необязательно)
           FORCE_COLLECT: ${{ github.event_name == 'workflow_dispatch' && inputs.collect != 'no' }}
 
           RU_CHANNEL: "@Quynhon_news"
@@ -49,6 +50,9 @@ jobs:
           MAX_POSTS_PER_RUN: "3"
           QUIET_HOURS: "23-7"
           MODEL: "claude-haiku-5-5"
+          ARTICLE_IMAGES: "1"           # 1 = брать фото из статьи, 0 = нет
+          GENERATE_IMAGES: "1"          # 1 = генерировать картинку, если в статье нет фото (нужен FAL_KEY)
+          FAL_QUALITY: "low"            # качество генерации: low / medium / high
         run: python bot.py
 
       - name: Save state
