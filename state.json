@@ -934,7 +934,20 @@
   "35758dcd4b2f": 1795992340.908476,
   "98ba67f0dda5": 1795992340.908478,
   "a5624576ba30": 1795992340.9084787,
-  "98618ca2ded7": 1795992340.9084792
+  "98618ca2ded7": 1795992340.9084792,
+  "486acbb93ead": 1795995951.002018,
+  "7e10183586a2": 1795995951.00202,
+  "715670e41e23": 1795995951.0020206,
+  "fc7ecfb2d2be": 1795995951.0020225,
+  "e00686deedea": 1795995951.002023,
+  "40716af7836f": 1795995951.0020237,
+  "9b0da0a0336e": 1795995951.0020247,
+  "0208bf723721": 1795995951.002025,
+  "7a33b3c4d898": 1795995951.0020251,
+  "035131cee2fe": 1795995951.0020258,
+  "277ae9529360": 1795995951.0020263,
+  "9c2611c43e63": 1795995951.0020268,
+  "a7c08aff14f2": 1795995951.0020273
  },
  "queue": [
   {
@@ -969,6 +982,37 @@
    "en_title": "",
    "en_text": "",
    "queued_at": 1795992344.3401306
+  },
+  {
+   "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNeFB0cEc5cG4wS2xZZmhMbExMQlZkZVlxS0QwSjk5bFh2YVJMd2dTR0ZKc1N3bFR1VWgwU0J3T2pZWVQ5RXU2T3BGX3hNek9hank2RHJWQmlObTgxLTlqZjZzOGwweTl1QkY2V1F0ZzhNYWo1Y3o1OEtmYXk4blAzWGJfdnVsSGdnUXp5V0lvRkdwVElvcm1tdzVYTHIzYVFJVWhIUHNwUQ?oc=5",
+   "title": "Khách sạn Mường Thanh đầu tiên của ông Lê Thanh Thản đóng cửa",
+   "text": "",
+   "source": "Tạp chí Doanh nhân trẻ",
+   "published": "2026-11-29T23:31:00+00:00",
+   "id": "7e10183586a2",
+   "scope": "quy_nhon",
+   "publish_all": false,
+   "score": 5,
+   "emoji": "🏨",
+   "ru_title": "Закрылся первый отель Mường Thanh господина Ле Тхань Тхана",
+   "ru_text": "Первый отель сети Mường Thanh, принадлежащий предпринимателю Ле Тхань Тхану, прекратил работу. Подробностей о причинах и сроках закрытия в сообщении нет.",
+   "queued_at": 1795995955.107506
+  },
+  {
+   "url": "https://ru.laodong.vn/moi-truong/du-bao-thoi-tiet-10-ngay-toi-tu-dem-2911-den-912-tren-ca-nuoc-1808573.ldo",
+   "title": "Прогноз погоды на ближайшие 10 дней с ночи 29.11 по 9.12 по всей стране",
+   "text": "Национальный центр гидрометеорологического прогнозирования прогнозирует погоду на ближайшие 10 дней (с ночи 29.11 по 9.12) в регионах по всей стране.",
+   "source": "Лаодонг",
+   "published": "2026-11-29T22:00:00+07:00",
+   "id": "277ae9529360",
+   "scope": "vietnam",
+   "publish_all": false,
+   "score": 8,
+   "image": "https://media-cdn-v2.laodong.vn/storage/newsportal/2026/11/29/1808573/Thoi-Tiet-01.jpg?w=800&h=420&crop=auto&scale=both",
+   "emoji": "🌧️",
+   "ru_title": "Прогноз погоды по всей стране на 10 дней с 29 ноября по 9 декабря",
+   "ru_text": "Национальный центр гидрометеорологического прогнозирования обновил прогноз на ближайшие десять дней. На севере местами пройдут дожди, утром возможен туман, ночью и утром холодно. В районе Хюэ и Дананга, а также на востоке от Куангнгая до Даклака до утра 30 ноября ожидаются умеренные и сильные дожди, местами очень сильные.\n\nС 3 по 6 декабря на юге страны возможны кратковременные дожди и местами грозы, в основном во второй половине дня и ночью. Метеорологи предупреждают о возможных смерчах, молниях, граде и сильном порывистом ветре во время гроз.",
+   "queued_at": 1795995955.1075075
   }
  ],
  "pending": {
@@ -1594,8 +1638,6 @@
   }
  },
  "recent": [
-  "Прогноз погоды на ближайшие 3 дня с 27.11 по 29.11 во всех трех регионах",
-  "Ho Chi Minh City braces for heavy rain in middle of dry season",
   "Núi Một ở tỉnh Bình Định cũ, nay là Gia Lai trước nguy cơ sạt lở, 33 hộ dân chuẩn bị di dời đến nơi ở mới",
   "В декабре в Хошимине могут появиться град и сильный порывистый ветер",
   "Цены на бензин и дизельное топливо сегодня, 27.11: Мировой рынок растет из-за опасений по поводу предложения",
@@ -1653,8 +1695,10 @@
   "Hải đoàn Biên phòng 48 phối hợp tiếp nhận, đưa thuyền viên bị bệnh đi cấp cứu",
   "Trải nghiệm đầm Trà Ổ",
   "Vietnam Publishes Official List of 18 Occupations Foreigners Can Do Without Work Permit",
-  "Xăng dầu liên tục giảm, doanh nghiệp chuyển phát điều chỉnh phí giao hàng ra sao?"
+  "Xăng dầu liên tục giảm, doanh nghiệp chuyển phát điều chỉnh phí giao hàng ra sao?",
+  "Khách sạn Mường Thanh đầu tiên của ông Lê Thanh Thản đóng cửa",
+  "Прогноз погоды на ближайшие 10 дней с ночи 29.11 по 9.12 по всей стране"
  ],
  "tg_offset": 581362217,
- "last_collect": 1795992327.5877578
+ "last_collect": 1795995926.2470002
 }
