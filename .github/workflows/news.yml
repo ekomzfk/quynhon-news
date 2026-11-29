@@ -3,7 +3,12 @@ name: news-bot
 on:
   schedule:
     - cron: "4,14,24,34,44,54 * * * *"   # каждые 10 минут: кнопки; новости собираются раз в час
-  workflow_dispatch:                      # кнопка «Run workflow» — сразу собирает новости
+  workflow_dispatch:                      # кнопка «Run workflow» и будильник cron-job.org
+    inputs:
+      collect:
+        description: "Собрать новости сразу (yes / no)"
+        default: "yes"
+        required: false
 
 permissions:
   contents: write
@@ -32,7 +37,7 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          FORCE_COLLECT: ${{ github.event_name == 'workflow_dispatch' }}
+          FORCE_COLLECT: ${{ github.event_name == 'workflow_dispatch' && inputs.collect != 'no' }}
 
           RU_CHANNEL: "@Quynhon_news"
           EN_CHANNEL: ""
