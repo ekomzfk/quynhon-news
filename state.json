@@ -916,9 +916,29 @@
   "231cda304faf": 1795967156.128265,
   "d3b461caf2a6": 1795967156.128266,
   "a7d1c3321201": 1795967156.128266,
-  "062e1dda4b46": 1795967156.1282666
+  "062e1dda4b46": 1795967156.1282666,
+  "16d7369de689": 1795970728.400122,
+  "0d1c43737322": 1795970728.4001303,
+  "3143ad743fd5": 1795970738.8948944,
+  "e657dc3025ac": 1795970738.8948963
  },
- "queue": [],
+ "queue": [
+  {
+   "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxNYWRqWTgxNU51NXFjeUtQcEVMSnpJcjdpUFZwOVlFOFk3WjY4SmEwNjNTMkZLbXdDVU82MG4wMmgxYklkR3RNMVRhU25jSS1yMFVkeXhJejFrX1BGR0JUNEJxRWxaSTZ3Wml6b1FzaENyMnlZU0UzUkRtU2RTZ1k5RHZEMWZXT28xajNoR205bEM?oc=5",
+   "title": "Vietnam Publishes Official List of 18 Occupations Foreigners Can Do Without Work Permit",
+   "text": "",
+   "source": "Legit.ng",
+   "published": "2026-11-29T16:15:08+00:00",
+   "id": "e657dc3025ac",
+   "scope": "vietnam",
+   "publish_all": false,
+   "score": 7,
+   "emoji": "📋",
+   "ru_title": "Во Вьетнаме опубликован официальный список 18 профессий, которыми иностранцы могут заниматься без разрешения на работу",
+   "ru_text": "Власти Вьетнама опубликовали официальный перечень из 18 профессий, для работы по которым иностранцам не требуется разрешение на работу. Подробности о конкретных профессиях и условиях в новости не указаны.",
+   "queued_at": 1795970740.8073974
+  }
+ ],
  "pending": {
   "8beab8920563": {
    "url": "https://ru.laodong.vn/video-xa-hoi/dien-bien-mua-kho-duoi-tac-dong-cua-el-nino-rat-manh-canh-bao-nguy-co-mua-cuc-doan-1807521.ldo",
@@ -1542,7 +1562,6 @@
   }
  },
  "recent": [
-  "Развитие сухого сезона под воздействием Эль-Ниньо очень сильное, предупреждает об опасности экстремальных дождей",
   "Оползни протяженностью более 45 км в двух речных бассейнах в Зялай, затронувшие тысячи домохозяйств",
   "Прогноз погоды на ближайшие 3 дня с 27.11 по 29.11 во всех трех регионах",
   "Ho Chi Minh City braces for heavy rain in middle of dry season",
@@ -1601,8 +1620,9 @@
   "Gia Lai tăng cường kiểm tra, xử lý vi phạm trong hoạt động y tế và thẩm mỹ",
   "Dự án du lịch suối khoáng Chánh Thắng: Hơn 7 năm vẫn chưa triển khai",
   "Hải đoàn Biên phòng 48 phối hợp tiếp nhận, đưa thuyền viên bị bệnh đi cấp cứu",
-  "Trải nghiệm đầm Trà Ổ"
+  "Trải nghiệm đầm Trà Ổ",
+  "Vietnam Publishes Official List of 18 Occupations Foreigners Can Do Without Work Permit"
  ],
  "tg_offset": 581362217,
- "last_collect": 1795967123.69662
+ "last_collect": 1795970723.8027763
 }
