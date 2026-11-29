@@ -502,6 +502,26 @@ def ensure_image(it):
         log.warning("  не удалось сгенерировать картинку: %s", ex)
 
 
+def to_jpeg(raw):
+    """Любой формат (webp, png, avif…) -> JPEG не больше 2560 px: такой Telegram принимает всегда."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    im = Image.open(BytesIO(raw))
+    im.load()
+    if im.mode not in ("RGB", "L"):
+        bg = Image.new("RGB", im.size, (255, 255, 255))
+        bg.paste(im.convert("RGBA"), mask=im.convert("RGBA").split()[-1])
+        im = bg
+    im.thumbnail((2560, 2560))
+    if min(im.size) < 200:
+        raise ValueError(f"слишком маленькая картинка {im.size}")
+    out = BytesIO()
+    im.convert("RGB").save(out, "JPEG", quality=88)
+    return out.getvalue()
+
+
 def load_image(it):
     """Скачиваем картинку сами (так надёжнее, чем просить Telegram) и проверяем, что это изображение."""
     url = it.get("image")
@@ -514,9 +534,8 @@ def load_image(it):
         r = SESSION.get(url, timeout=30, headers={"Referer": it["url"]})
         r.raise_for_status()
         ctype = r.headers.get("Content-Type", "")
-        if ctype.startswith("image/") and 5_000 < len(r.content) < 9_500_000:
-            ext = "png" if "png" in ctype else "webp" if "webp" in ctype else "jpg"
-            data = (f"image.{ext}", r.content, ctype)
+        if ctype.startswith("image/") and len(r.content) > 5_000:
+            data = ("image.jpg", to_jpeg(r.content), "image/jpeg")
     except Exception as ex:  # noqa: BLE001
         log.warning("  картинка не скачалась (%s): %s", url, ex)
     _IMG_CACHE[url] = data
