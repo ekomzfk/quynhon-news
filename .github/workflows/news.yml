@@ -2,7 +2,7 @@ name: news-bot
 
 on:
   schedule:
-    - cron: "4,14,24,34,44,54 * * * *"   # каждые 10 минут: кнопки; новости собираются раз в час
+    - cron: "17 * * * *"   # запасной запуск раз в час; основной будильник — cron-job.org
   workflow_dispatch:                      # кнопка «Run workflow» и будильник cron-job.org
     inputs:
       collect:
@@ -24,6 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}   # самая свежая версия, с актуальной памятью бота
           fetch-depth: 0
 
       - uses: actions/setup-python@v5
