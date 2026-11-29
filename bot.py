@@ -57,6 +57,11 @@ QUIET_HOURS = _env("QUIET_HOURS", "23-7")
 MODEL = _env("MODEL") or "claude-haiku-5-5"
 STATE_FILE = _env("STATE_FILE", "state.json")
 DRY_RUN = _env("DRY_RUN") == "1"
+ARTICLE_IMAGES = _env("ARTICLE_IMAGES", "1") == "1"   # брать фото из статьи
+FAL_KEY = _env("FAL_KEY")                             # ключ fal.ai; пусто = без генерации
+GENERATE_IMAGES = _env("GENERATE_IMAGES", "1") == "1" and bool(FAL_KEY)
+FAL_MODEL = _env("FAL_MODEL") or "openai/gpt-image-2.5/flare/text-to-image"
+FAL_QUALITY = _env("FAL_QUALITY") or "low"
 
 CHANNELS = [(lang, ch) for lang, ch in (("ru", RU_CHANNEL), ("en", EN_CHANNEL)) if ch]
 LANGS = [lang for lang, _ in CHANNELS] or ["ru"]
@@ -320,9 +325,11 @@ WRITE_PROMPT = """You write posts for a Telegram news channel for foreigners liv
 For every item you get the headline and the article text (it may be empty). Write a post in each language
 from "languages" (fields <lang>_title and <lang>_text):
  - title: headline, max ~90 characters, no emoji;
- - text: a retelling in your own words, 2–3 short paragraphs separated by an empty line, 5–8 sentences in
-   total (about 600–1000 characters). Cover what happened, where, when, key numbers and dates, and what it
-   changes for people. Amounts in VND with approximate USD;
+ - text: a retelling in your own words; length follows the substance of the news: simple news 2–3
+   sentences, big or complex news at most 5 sentences in 1–2 short paragraphs separated by an empty line.
+   Hard limit 650 characters. Keep only the essentials: what happened, where, when, key numbers and dates,
+   and what it changes for people; skip background, history and officials' quotes. Amounts in VND with
+   approximate USD;
  - if the article text is empty, very short, or is not real article text (menus, login/registration
    forms, cookie notices, lists of other headlines, video player captions), ignore it and write only
    1–3 sentences based on the headline;
@@ -332,7 +339,10 @@ from "languages" (fields <lang>_title and <lang>_text):
    readers, no calls to action;
  - Russian: natural Russian; place names exactly: Gia Lai = Зялай, Quy Nhon = Куинён, Pleiku = Плейку,
    Binh Dinh = Биньдинь, Phu Cat = Фукат, Ho Chi Minh City = Хошимин, Hanoi = Ханой, Da Nang = Дананг.
-Also give one fitting emoji. Return every item via submit_posts."""
+Also give one fitting emoji, and image_prompt: an English prompt for an illustration of this news —
+a concrete scene (for local news: a Vietnamese coastal city setting), style "soft flat editorial
+illustration", no text, letters, numbers, logos or flags, no real or recognizable people.
+Return every item via submit_posts."""
 
 WRITE_TOOL = {
     "name": "submit_posts",
@@ -348,6 +358,7 @@ WRITE_TOOL = {
                 "ru_text": {"type": "string"},
                 "en_title": {"type": "string"},
                 "en_text": {"type": "string"},
+                "image_prompt": {"type": "string"},
             },
             "required": ["id", "emoji"],
         }}},
@@ -411,7 +422,11 @@ def write_posts(items):
                 it["body"] = ""  # ссылка Google News без перехода на сайт — пишем коротко по заголовку
             else:
                 it["url"] = r.url
-                it["body"] = extract_article(BeautifulSoup(r.text, "html.parser"))
+                page = BeautifulSoup(r.text, "html.parser")
+                img = page_meta(page, "og:image", "twitter:image", "twitter:image:src")
+                if img and ARTICLE_IMAGES and not re.search(r"logo|default|placeholder|no-?image", img, re.I):
+                    it["image"] = urljoin(r.url, img)
+                it["body"] = extract_article(page)
         except Exception as ex:  # noqa: BLE001
             log.warning("  не удалось прочитать статью %s: %s", it["url"], ex)
             it["body"] = ""
@@ -436,12 +451,18 @@ def write_posts(items):
 
 
 # ----------------------------------------------------------------- Telegram
-def tg(method, **params):
+def tg(method, files=None, **params):
     if DRY_RUN:
-        print(f"\n--- {method} ---\n{params.get('text', json.dumps(params, ensure_ascii=False)[:300])}")
+        shown = params.get("text") or params.get("caption") or json.dumps(params, ensure_ascii=False)[:300]
+        print(f"\n--- {method}{' + фото' if files else ''} ---\n{shown}")
         return [] if method == "getUpdates" else {"message_id": 0}
+    url = f"https://api.telegram.org/bot{TG_TOKEN}/{method}"
     for _ in range(3):
-        r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/{method}", json=params, timeout=30)
+        if files:  # отправка файла: вложенные поля передаются строкой JSON
+            data = {k: (json.dumps(v) if isinstance(v, (dict, list)) else v) for k, v in params.items()}
+            r = requests.post(url, data=data, files=files, timeout=60)
+        else:
+            r = requests.post(url, json=params, timeout=30)
         data = r.json()
         if data.get("ok"):
             return data["result"]
@@ -453,7 +474,65 @@ def tg(method, **params):
     raise RuntimeError(f"Telegram {method}: too many retries")
 
 
-def format_post(it, lang):
+# ----------------------------------------------------------------- картинки
+_IMG_CACHE = {}
+
+
+def generate_image(it):
+    """Иллюстрация через fal.ai, если в статье нет своего фото."""
+    prompt = it.get("image_prompt") or f"Soft flat editorial illustration about: {it['title']}. No text."
+    r = requests.post(f"https://fal.run/{FAL_MODEL}", timeout=120,
+                      headers={"Authorization": f"Key {FAL_KEY}", "Content-Type": "application/json"},
+                      json={"prompt": prompt, "image_size": "landscape_4_3", "quality": FAL_QUALITY,
+                            "num_images": 1, "output_format": "jpeg"})
+    r.raise_for_status()
+    return r.json()["images"][0]["url"]
+
+
+def ensure_image(it):
+    """Перед отправкой: фото из статьи уже есть, иначе — генерируем (один раз)."""
+    if it.get("image") or it.get("image_tried") or not GENERATE_IMAGES:
+        return
+    it["image_tried"] = True
+    try:
+        it["image"] = generate_image(it)
+        it["image_ai"] = True
+        log.info("  сгенерирована иллюстрация для «%s»", it["title"][:60])
+    except Exception as ex:  # noqa: BLE001
+        log.warning("  не удалось сгенерировать картинку: %s", ex)
+
+
+def load_image(it):
+    """Скачиваем картинку сами (так надёжнее, чем просить Telegram) и проверяем, что это изображение."""
+    url = it.get("image")
+    if not url:
+        return None
+    if url in _IMG_CACHE:
+        return _IMG_CACHE[url]
+    data = None
+    try:
+        r = SESSION.get(url, timeout=30, headers={"Referer": it["url"]})
+        r.raise_for_status()
+        ctype = r.headers.get("Content-Type", "")
+        if ctype.startswith("image/") and 5_000 < len(r.content) < 9_500_000:
+            ext = "png" if "png" in ctype else "webp" if "webp" in ctype else "jpg"
+            data = (f"image.{ext}", r.content, ctype)
+    except Exception as ex:  # noqa: BLE001
+        log.warning("  картинка не скачалась (%s): %s", url, ex)
+    _IMG_CACHE[url] = data
+    return data
+
+
+# ----------------------------------------------------------------- посты
+CAPTION_LIMIT = 1000  # у Telegram 1024 знака в подписи к фото, оставляем запас
+
+
+def tg_len(html_text):
+    plain = BeautifulSoup(html_text, "html.parser").get_text()
+    return len(plain.encode("utf-16-le")) // 2
+
+
+def format_post(it, lang, footer="", limit=None):
     title, text = it.get(f"{lang}_title"), it.get(f"{lang}_text")
     if not (title and text):
         return None
@@ -461,31 +540,62 @@ def format_post(it, lang):
     local = it.get("scope") == "quy_nhon"
     emoji = it.get("emoji") or ("🌊" if local else "🇻🇳")
     url = html.escape(it["url"], quote=True)
-    return (f"{emoji} <b>{esc(title)}</b>\n\n{esc(text.strip())}\n\n"
-            f'{lab["source"]}: <a href="{url}">{esc(it["source"])}</a>\n'
-            f'{lab["local"] if local else lab["national"]}')
+    ai = ""
+    if it.get("image_ai") and it.get("image"):
+        ai = "\n<i>Иллюстрация создана ИИ</i>" if lang == "ru" else "\n<i>AI-generated illustration</i>"
+    tail = (f'\n\n{lab["source"]}: <a href="{url}">{esc(it["source"])}</a>\n'
+            f'{lab["local"] if local else lab["national"]}{ai}{footer}')
+    body = text.strip()
+    while True:
+        post = f"{emoji} <b>{esc(title)}</b>\n\n{esc(body)}{tail}"
+        if not limit or tg_len(post) <= limit:
+            return post
+        # не влезает в подпись к фото — убираем последнее предложение
+        prev = body
+        cut = max(body.rfind(". ", 0, len(body) - 2), body.rfind("\n", 0, len(body) - 2))
+        if cut < 80:
+            body = body[: max(80, len(body) - 100)].rstrip(" .…") + "…"
+        else:
+            body = body[: cut + 1].rstrip()
+        if body == prev or len(body) <= 81:
+            return f"{emoji} <b>{esc(title)}</b>\n\n{esc(body)}{tail}"
+
+
+def send_post(chat_id, it, lang, footer="", reply_markup=None, preview=True):
+    """Пост с фото, если оно есть; иначе текстом со ссылкой-превью."""
+    img = load_image(it)
+    extra = {"reply_markup": reply_markup} if reply_markup else {}
+    if img:
+        try:
+            return tg("sendPhoto", files={"photo": img}, chat_id=chat_id, parse_mode="HTML",
+                      caption=format_post(it, lang, footer, limit=CAPTION_LIMIT), **extra)
+        except Exception as ex:  # noqa: BLE001
+            log.warning("  фото не отправилось, шлю текстом: %s", ex)
+    lp = ({"url": it["url"], "prefer_large_media": True, "show_above_text": True} if preview
+          else {"is_disabled": True})
+    return tg("sendMessage", chat_id=chat_id, text=format_post(it, lang, footer), parse_mode="HTML",
+              link_preview_options=lp, **extra)
 
 
 def publish(it):
     for lang, channel in CHANNELS:
-        post = format_post(it, lang)
-        if post:
-            tg("sendMessage", chat_id=channel, text=post, parse_mode="HTML",
-               link_preview_options={"url": it["url"], "prefer_large_media": True})
+        if format_post(it, lang):
+            send_post(channel, it, lang)
             time.sleep(2)
 
 
 def send_draft(state, it):
-    parts = [p for p in (format_post(it, lang) for lang in LANGS) if p]
+    ensure_image(it)
     note = "публикуется всё с этого сайта" if it.get("publish_all") else f"оценка {it.get('score')}/10"
-    text = ("\n\n───────\n\n".join(parts) +
-            f"\n\n<i>{note} · после нажатия пост выйдет в течение ~10–20 минут</i>")
+    footer = f"\n\n<i>{note} · после нажатия пост выйдет в течение ~10–20 минут</i>"
     kb = {"inline_keyboard": [[
         {"text": "✅ Опубликовать", "callback_data": f"pub:{it['id']}"},
         {"text": "❌ Пропустить", "callback_data": f"skip:{it['id']}"},
     ]]}
-    tg("sendMessage", chat_id=ADMIN_CHAT_ID, text=text, parse_mode="HTML",
-       reply_markup=kb, link_preview_options={"is_disabled": True})
+    langs = [lang for lang in LANGS if format_post(it, lang)]
+    for lang in langs[1:]:  # второй язык — отдельным сообщением над черновиком с кнопками
+        send_post(ADMIN_CHAT_ID, it, lang, preview=False)
+    send_post(ADMIN_CHAT_ID, it, langs[0], footer=footer, reply_markup=kb, preview=False)
     state["pending"][it["id"]] = it
 
 
@@ -556,6 +666,7 @@ def dispatch(state):
             if MODERATION:
                 send_draft(state, it)
             else:
+                ensure_image(it)
                 publish(it)
         except Exception as ex:  # noqa: BLE001
             log.error("Ошибка отправки «%s»: %s", it.get("title"), ex)
