@@ -492,12 +492,19 @@ def send_draft(state, it):
 def process_callbacks(state):
     updates = tg("getUpdates", offset=state["tg_offset"], timeout=0,
                  allowed_updates=["callback_query"])
+    log.info("Кнопки: черновиков в ожидании %d, новых нажатий %d", len(state["pending"]), len(updates))
     for u in updates:
         state["tg_offset"] = u["update_id"] + 1
         cq = u.get("callback_query")
-        if not cq or str(cq["from"]["id"]) != str(ADMIN_CHAT_ID):
+        if not cq:
+            continue
+        if str(cq["from"]["id"]) != str(ADMIN_CHAT_ID):
+            log.warning("  нажатие от чужого ID %s (ожидаю ADMIN_CHAT_ID=%s) — пропускаю",
+                        cq["from"]["id"], ADMIN_CHAT_ID)
             continue
         action, _, iid = (cq.get("data") or "").partition(":")
+        log.info("  нажато %s для %s: %s", action, iid,
+                 "черновик найден" if iid in state["pending"] else "черновика нет в памяти")
         it = state["pending"].pop(iid, None)
         status = "⏳ уже обработано или устарело"
         if it and action == "pub":
