@@ -47,7 +47,7 @@ jobs:
           MODERATION: "1"
           MIN_SCORE: "6"
           MIN_SCORE_LOCAL: "3"
-          MAX_POSTS_PER_RUN: "3"
+          MAX_POSTS_PER_RUN: "10"
           QUIET_HOURS: "23-7"
           MODEL: "claude-haiku-5-5"
           ARTICLE_IMAGES: "1"           # 1 = брать фото из статьи, 0 = нет
