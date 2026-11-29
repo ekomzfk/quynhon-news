@@ -63,6 +63,7 @@ SOURCES = [
         "type": "html",
         "url": "https://ru.laodong.vn/",
         "link_pattern": r"\d{5,}\.ldo$",
+        "exclude_pattern": r"/video",   # видеосюжеты без текста пропускаем
         "scope": "national",
     },
     {

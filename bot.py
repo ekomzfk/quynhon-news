@@ -176,7 +176,7 @@ def save_state(st):
 def fetch_rss(src):
     feed = feedparser.parse(http_get(src["url"]).content)
     out = []
-    for e in feed.entries[:40]:
+    for e in feed.entries[:15]:
         url = e.get("link")
         if not url:
             continue
@@ -200,10 +200,11 @@ def fetch_rss(src):
 def fetch_html(src, seen):
     soup = BeautifulSoup(http_get(src["url"]).text, "html.parser")
     pat = re.compile(src["link_pattern"])
+    skip = re.compile(src["exclude_pattern"]) if src.get("exclude_pattern") else None
     links = {}
     for a in soup.find_all("a", href=True):
         url = urljoin(src["url"], a["href"]).split("#")[0].split("?")[0]
-        if pat.search(url):
+        if pat.search(url) and not (skip and skip.search(url)):
             text = a.get_text(" ", strip=True)
             if len(text) > len(links.get(url, "")):
                 links[url] = text
@@ -256,7 +257,9 @@ def collect(state):
             it.update(id=iid, scope=src["scope"], publish_all=bool(src.get("publish_all")))
             by_id.add(iid)
             fresh.append(it)
-    fresh.sort(key=lambda i: i["published"] or "9999", reverse=True)
+    # сначала «публиковать всё», потом местные, внутри — самые свежие; остальное заберём в следующий раз
+    fresh.sort(key=lambda i: (i["publish_all"], i["scope"] == "local", i["published"] or "9999"),
+               reverse=True)
     return fresh[:MAX_ITEMS_PER_RUN]
 
 
@@ -320,7 +323,10 @@ from "languages" (fields <lang>_title and <lang>_text):
  - text: a retelling in your own words, 2–3 short paragraphs separated by an empty line, 5–8 sentences in
    total (about 600–1000 characters). Cover what happened, where, when, key numbers and dates, and what it
    changes for people. Amounts in VND with approximate USD;
- - if the article text is empty or very short, write only 1–3 sentences based on the headline;
+ - if the article text is empty, very short, or is not real article text (menus, login/registration
+   forms, cookie notices, lists of other headlines, video player captions), ignore it and write only
+   1–3 sentences based on the headline;
+ - never mention the website, the article, its availability, a video, or where the information came from;
  - never copy sentences from the article; use ONLY facts from the given text, invent nothing;
  - never mention missing details or "see the source"; no opinions, no commentary on why it matters to
    readers, no calls to action;
@@ -514,6 +520,27 @@ def process_callbacks(state):
             pass
 
 
+def check_channels():
+    """При ручном запуске проверяем, может ли бот публиковать в каналы, и сообщаем админу, если нет."""
+    me = tg("getMe")
+    for _, channel in CHANNELS:
+        try:
+            m = tg("getChatMember", chat_id=channel, user_id=me["id"])
+            ok = m["status"] == "creator" or (
+                m["status"] == "administrator" and m.get("can_post_messages", True))
+            reason = "" if ok else f"бот не администратор с правом публикации (статус: {m['status']})"
+        except Exception as ex:  # noqa: BLE001
+            ok, reason = False, str(ex)
+        if ok:
+            log.info("Канал %s: права на публикацию есть", channel)
+        else:
+            log.error("Канал %s: НЕ МОГУ ПУБЛИКОВАТЬ — %s", channel, reason)
+            if ADMIN_CHAT_ID:
+                tg("sendMessage", chat_id=ADMIN_CHAT_ID,
+                   text=f"⚠️ Бот не может публиковать в {channel}: {reason}.\n"
+                        "Откройте канал → Администраторы → добавьте бота с правом «Публикация сообщений».")
+
+
 def dispatch(state):
     queue = sorted(state["queue"], key=lambda i: i.get("score", 0), reverse=True)
     for it in queue[:MAX_POSTS_PER_RUN]:
@@ -548,6 +575,8 @@ def main():
     check_config()
     state = load_state()
     try:
+        if FORCE_COLLECT and not DRY_RUN:
+            check_channels()
         if MODERATION:
             process_callbacks(state)
 
