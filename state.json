@@ -1064,7 +1064,31 @@
   "aefefddbdbea": 1796013952.108175,
   "07012a7c5f38": 1796013952.1081758,
   "eeb4ad95078e": 1796013952.1081765,
-  "75961ad4421f": 1796013952.1081774
+  "75961ad4421f": 1796013952.1081774,
+  "df876401e908": 1796017554.4241574,
+  "992f5f48cec3": 1796017554.42416,
+  "e78f5a6d4ea4": 1796017554.424161,
+  "1c0d70bf2386": 1796017554.4241624,
+  "38d56bd5875c": 1796017554.4241633,
+  "0c7b386e3e21": 1796017554.424164,
+  "9ddc1812fa25": 1796017554.4241645,
+  "0db04d3fca77": 1796017554.4241655,
+  "55628ab9dcad": 1796017554.424166,
+  "f65fc4fcf09b": 1796017554.4241664,
+  "ca1f84e3a079": 1796017554.424167,
+  "d41f58862b9b": 1796017554.4241676,
+  "0aae89684d50": 1796017554.4241683,
+  "8b73125e8671": 1796017554.4241693,
+  "8b631ee95f7b": 1796017554.4241698,
+  "df5551aedef4": 1796017554.4241707,
+  "433ec9ae82a4": 1796017554.424171,
+  "5d1c332bbcd7": 1796017554.4241717,
+  "de445d1bcb60": 1796017554.4241726,
+  "fa5c6d691e67": 1796017554.424173,
+  "30d46fec019e": 1796017554.4241738,
+  "cc37c2acfa3c": 1796017554.424174,
+  "3b30df2448c7": 1796017554.4241748,
+  "4a5b901d5e62": 1796017554.4241755
  },
  "queue": [],
  "pending": {
@@ -1891,10 +1915,24 @@
    "en_title": "Experiencing the pink grass field amidst pine canopies",
    "en_text": "A pink grass hill in Đak Đoa commune, more than 20 km from Pleiku, blooms around November. Among rows of pine trees, the grass changes colour with the light, turning golden at sunset.",
    "queued_at": 1796010387.6697018
+  },
+  "df876401e908": {
+   "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxOZ000QkJuNHVDNW51TDVrVEhUaGl5ZnhKTHk2TTY4Qkh1SXBUSlM4TnF2MXM5b3M3NmJFR1Q4Mk1VbzRORXZMTXRsM1h3WVl6OXB4aXlJUjdKcXZOTWVMUm9qemVuNXFodHhJN1RHMkVLNFA1Umlrc0xDaWo2MXVkQTZCZFhnMkZvOVJzNk9FamJoQzJ3cVBMMDhnQ2VJLVNlSE9lSA?oc=5",
+   "title": "Gia Lai đấu giá Dự án Biệt thự du lịch Học viện Golf hơn 1.485 tỷ đồng",
+   "text": "",
+   "source": "baodautu",
+   "published": "2026-11-30T03:47:00+00:00",
+   "id": "df876401e908",
+   "scope": "quy_nhon",
+   "publish_all": false,
+   "score": 3,
+   "emoji": "🏖️",
+   "ru_title": "Зялай выставит на аукцион проект туристических вилл Academy Golf более чем за 1 485 млрд донгов",
+   "ru_text": "Провинция Зялай объявила о продаже с аукциона проекта туристических вилл Academy Golf. Стартовая стоимость участка составляет более 1 485 млрд донгов (около 56 млн долларов США).",
+   "queued_at": 1796017556.527382
   }
  },
  "recent": [
-  "Du lịch Quy Nhơn tăng kết nối với thị trường Hàn Quốc",
   "Ngôi tháp mọc giữa đầm ở Quy Nhơn và những chuyện kỳ bí về ông khổng lồ",
   "Sân bay Phù Cát và cao tốc Quy Nhơn - Pleiku “trợ lực” bất động sản Quy Nhơn",
   "Cao tốc Quy Nhơn - Pleiku: Chủ động gỡ “nút thắt” vật liệu, giữ nhịp thi công",
@@ -1953,8 +1991,9 @@
   "Gia Lai prepares to host tourism year closing events and APEC meeting",
   "Quy Nhon University student wins The Moneyverse 2026",
   "Розничные цены на бензин и дизельное топливо сегодня, 30 ноября",
-  "Цены на бензин и дизельное топливо сегодня, 30.11: Одновременное снижение"
+  "Цены на бензин и дизельное топливо сегодня, 30.11: Одновременное снижение",
+  "Gia Lai đấu giá Dự án Biệt thự du lịch Học viện Golf hơn 1.485 tỷ đồng"
  ],
  "tg_offset": 581362217,
- "last_collect": 1796013923.1896007
+ "last_collect": 1796017525.8738983
 }
